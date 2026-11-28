@@ -1,24 +1,21 @@
-const fs = require('node:fs/promises');
-const path = require('node:path');
-const Character = require('../models/Character');
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import Character from '../models/Character.js';
+import { getCharactersFilePath } from '../config/dataPaths.js';
 
-const DEFAULT_FILE_PATH = path.join(
-    __dirname, '..', '..', 'data', 'characters.json'
-);
-
-async function findAll(filePath = DEFAULT_FILE_PATH) {
+async function findAll(filePath = getCharactersFilePath()) {
     const characters = await fs.readFile(filePath, 'utf8');
     return JSON.parse(characters);
 }
 
-async function findBySub(sub, filePath = DEFAULT_FILE_PATH) {
+async function findBySub(sub, filePath = getCharactersFilePath()) {
     const characters = await findAll(filePath);
     return characters.find(c => c.sub === sub) ?? null;
 }
 
 const queues = new Map();
 
-function save(character, filePath = DEFAULT_FILE_PATH) {
+async function save(character, filePath = getCharactersFilePath()) {
     const queue = queues.get(filePath) ?? Promise.resolve();
 
     const operation = queue.then(async () => {
@@ -52,7 +49,7 @@ function save(character, filePath = DEFAULT_FILE_PATH) {
     return operation;
 }
 
-function remove(sub, filePath = DEFAULT_FILE_PATH){
+async function remove(sub, filePath = getCharactersFilePath()){
     
     const queue = queues.get(filePath)?? Promise.resolve();
     
@@ -88,7 +85,7 @@ function remove(sub, filePath = DEFAULT_FILE_PATH){
 
 };
 
-function fullUpdate(sub, character, filePath = DEFAULT_FILE_PATH){
+async function fullUpdate(sub, character, filePath = getCharactersFilePath()){
     const queue = queues.get(filePath)?? Promise.resolve();
     
     const operation = queue.then(async () => {
@@ -127,7 +124,7 @@ function fullUpdate(sub, character, filePath = DEFAULT_FILE_PATH){
     return operation;
 };
 
-function partialUpdate(sub, params, filePath = DEFAULT_FILE_PATH){
+async function partialUpdate(sub, params, filePath = getCharactersFilePath()){
     const queue = queues.get(filePath)?? Promise.resolve();
     
     const operation = queue.then(async () => {
@@ -174,4 +171,4 @@ function partialUpdate(sub, params, filePath = DEFAULT_FILE_PATH){
     return operation;
 };
 
-module.exports = { findAll, findBySub, save, remove, fullUpdate, partialUpdate };
+export { findAll, findBySub, save, remove, fullUpdate, partialUpdate };
