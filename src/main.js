@@ -4,7 +4,7 @@
  * Module dependencies.
  */
 
-import app from '../app.js';
+import app from './app.js';
 import Debug from 'debug';
 const debug = Debug('js-apiserver:server');
 import http from 'node:http';
@@ -21,7 +21,31 @@ app.set('port', port);
  */
 
 var server = http.createServer(app);
+/**
+ * Initialize data
+ */
+import fs from 'node:fs/promises';
 
+import {
+    getDataDirectory,
+    getCharactersFilePath
+} from './config/dataPaths.js';
+
+await fs.mkdir(getDataDirectory(), {
+    recursive: true
+});
+
+try {
+    await fs.writeFile(
+        getCharactersFilePath(),
+        '[]',
+        { flag: 'wx' }
+    );
+} catch (error) {
+    if (error.code !== 'EEXIST') {
+        throw error;
+    }
+}
 /**
  * Listen on provided port, on all network interfaces.
  */

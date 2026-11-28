@@ -3,14 +3,14 @@ import express from 'express';
 import path from 'path';
 import logger from 'morgan';
 
-import indexRouter from './src/routes/index.js';
-import usersRouter from './src/routes/users.js';
-import infoRouter from './src/routes/info.js';
+import indexRouter from './routes/index.js';
+import usersRouter from './routes/users.js';
+import infoRouter from './routes/info.js';
 
 var app = express();
 
 // view engine setup
-app.set('views', path.join(import.meta.dirname, 'views'));
+app.set('views', path.join(import.meta.dirname, '..', 'views'));
 app.set('view engine', 'ejs');
 
 app.use(logger('dev'));
@@ -21,7 +21,7 @@ app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/info', infoRouter);
 
-import createCharactersRouter from './src/routes/characters.js';
+import createCharactersRouter from './routes/characters.js';
 app.use('/characters', createCharactersRouter());
 
 // catch 404 and forward to error handler

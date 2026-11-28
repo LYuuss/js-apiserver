@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import app from '../app.js';
+import app from '../src/app.js';
 import { startTestServer } from '../test-utils/startTestServer.js';
 
 test('GET /info renvoie version et nom de l\'équipe', async (t) => {
