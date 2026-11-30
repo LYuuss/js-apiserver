@@ -28,7 +28,8 @@ import fs from 'node:fs/promises';
 
 import {
     getDataDirectory,
-    getCharactersFilePath
+    getCharactersFilePath,
+    getPicturesDirectory
 } from './config/dataPaths.js';
 
 await fs.mkdir(getDataDirectory(), {
@@ -38,6 +39,18 @@ await fs.mkdir(getDataDirectory(), {
 try {
     await fs.writeFile(
         getCharactersFilePath(),
+        '[]',
+        { flag: 'wx' }
+    );
+} catch (error) {
+    if (error.code !== 'EEXIST') {
+        throw error;
+    }
+}
+
+try {
+    await fs.writeFile(
+        getPicturesDirectory(),
         '[]',
         { flag: 'wx' }
     );
