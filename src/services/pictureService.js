@@ -92,6 +92,45 @@ class PictureService {
 
         return filename;
     }
+
+    async getById(filename) {
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(png|jpeg|webp)$/i.test(filename)) {
+            return null;
+        }
+
+        try {
+            return await pictureRepo.findById(
+                filename,
+                this.directory
+            );
+        } catch (error) {
+            if (error.code === 'ENOENT') {
+                return null;
+            }
+
+            throw error;
+        }
+    }
+
+    async remove(reference) {
+        if (!reference?.startsWith('/pictures/')) {
+            return;
+        }
+
+        const filename = reference.slice('/pictures/'.length);
+
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(png|jpeg|webp)$/i.test(filename)) {
+            return;
+        }
+
+        try {
+            await pictureRepo.remove(filename, this.filePath);
+        } catch (error) {
+            if (error.code !== 'ENOENT') {
+                throw error;
+            }
+        }
+    }
 }
 
 export default PictureService;

@@ -1,6 +1,7 @@
 import express from 'express';
-
 import multer from 'multer';
+import CharacterService from '../services/characterService.js';
+import PictureService from '../services/pictureService.js';
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -8,9 +9,6 @@ const upload = multer({
         fileSize: 2 * 1024 * 1024
     }
 });
-
-import CharacterService from '../services/characterService.js';
-
 
 function normalizeMultipartBody(body) {
     const data = { ...body };
@@ -41,9 +39,9 @@ function normalizeMultipartBody(body) {
     return data;
 };
 
-function createCharactersRouter(filePath) {
+function createCharactersRouter(filePath, picturesDirectory) {
     const router = express.Router();
-    const characterService = new CharacterService(filePath);
+    const characterService = new CharacterService(filePath, picturesDirectory);
 
     router.get('/:character_id', async (req, res) => {
         const character = await characterService.getById(
@@ -67,7 +65,7 @@ function createCharactersRouter(filePath) {
                 ? normalizeMultipartBody(req.body)
                 : req.body;
 
-            const saved = await characterService.create(data, filePath);
+            const saved = await characterService.create(data, req.file);
 
             return res.status(201).json(saved);
         } 
@@ -106,52 +104,50 @@ function createCharactersRouter(filePath) {
         }
     });
 
-    router.put('/:character_id', async(req, res, next) => {
-        const id = req.params.character_id;
-        const data = req.body;
+    router.put(
+        '/:character_id',
+        upload.single('picture'),
+        async (req, res, next) => {
 
-        try{
-            const updated = await characterService.replace(id, req.body);
-            return res.status(200).json(updated);   
-        } catch(error) {
-            if(error.name === "TypeError" || error.name === "RangeError") {
-                return res.status(400).json({
-                    error: error.message
-                });
-            }
-            if(error.message === "Character does not exist"){
-                return res.status(404).end();
-            }
-            
-            return next(error);
-        }
-    });
+            const id = req.params.character_id;
 
-    router.patch('/:character_id', async(req, res, next) => {
-        const id = req.params.character_id;
-        const data = req.body;
+            const data = req.is('multipart/form-data')
+                ? normalizeMultipartBody(req.body)
+                : req.body;
 
-        try{
-            const updated = await characterService.modify(id, data, filePath);
+            // Dans le bloc try existant :
+            const updated = await characterService.replace(
+                id,
+                data,
+                req.file
+            );
+
             return res.status(200).json(updated);
-        } catch(error) {
-            if(error.name === "TypeError" || error.name === "RangeError") {
-                return res.status(400).json({
-                    error: error.message
-                });
-            }
-            if(error.message === "Already exist"){
-                return res.status(404).json({
-                    error: error.message
-                });
-            }
-            if(error.message === "Character does not exist"){
-                return res.status(404).end();
-            }
-            
-            return next(error);
         }
-    });
+    );
+
+    router.patch(
+        '/:character_id',
+        upload.single('picture'),
+        async (req, res, next) => {
+            // Conserver notre gestion actuelle des erreurs.
+
+            const id = req.params.character_id;
+
+            const data = req.is('multipart/form-data')
+                ? normalizeMultipartBody(req.body)
+                : req.body;
+
+            // Dans le bloc try existant :
+            const updated = await characterService.modify(
+                id,
+                data,
+                req.file
+            );
+
+            return res.status(200).json(updated);
+        }
+    );
 
     return router;
 }
