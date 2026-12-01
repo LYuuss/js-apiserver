@@ -124,7 +124,7 @@ class PictureService {
         }
 
         try {
-            await pictureRepo.remove(filename, this.filePath);
+            await pictureRepo.remove(filename, this.directory);
         } catch (error) {
             if (error.code !== 'ENOENT') {
                 throw error;

@@ -1,7 +1,6 @@
 import express from 'express';
 import multer from 'multer';
 import CharacterService from '../services/characterService.js';
-import PictureService from '../services/pictureService.js';
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -39,6 +38,19 @@ function normalizeMultipartBody(body) {
     return data;
 };
 
+function serializeCharacter(character, req) {
+    if (!character.picture?.startsWith('/pictures/')) {
+        return character;
+    }
+
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+
+    return {
+        ...character,
+        picture: new URL(character.picture, baseUrl).href
+    };
+}
+
 function createCharactersRouter(filePath, picturesDirectory) {
     const router = express.Router();
     const characterService = new CharacterService(filePath, picturesDirectory);
@@ -55,7 +67,7 @@ function createCharactersRouter(filePath, picturesDirectory) {
             });
         }
 
-        return res.json(character);
+        return res.json(serializeCharacter(character, req));;
     });
 
     router.post('/', upload.single('picture'), async (req, res, next) => {
@@ -67,7 +79,9 @@ function createCharactersRouter(filePath, picturesDirectory) {
 
             const saved = await characterService.create(data, req.file);
 
-            return res.status(201).json(saved);
+            return res.status(201).json(
+                serializeCharacter(saved, req)
+            );
         } 
         catch(error) {
             if(error.name === "TypeError" || error.name === "RangeError") {
@@ -89,7 +103,7 @@ function createCharactersRouter(filePath, picturesDirectory) {
         const id = req.params.character_id;
 
         try {
-            await characterService.erase(id, filePath);
+            await characterService.erase(id);
 
             return res.status(204).end();
 
@@ -108,21 +122,37 @@ function createCharactersRouter(filePath, picturesDirectory) {
         '/:character_id',
         upload.single('picture'),
         async (req, res, next) => {
+            try {
+                const id = req.params.character_id;
 
-            const id = req.params.character_id;
+                const data = req.is('multipart/form-data')
+                    ? normalizeMultipartBody(req.body)
+                    : req.body;
 
-            const data = req.is('multipart/form-data')
-                ? normalizeMultipartBody(req.body)
-                : req.body;
+                const updated = await characterService.replace(
+                    id,
+                    data,
+                    req.file
+                );
 
-            // Dans le bloc try existant :
-            const updated = await characterService.replace(
-                id,
-                data,
-                req.file
-            );
+                return res.status(200).json(
+                    serializeCharacter(updated, req)
+                );
 
-            return res.status(200).json(updated);
+            } catch (error) {
+                if (error instanceof TypeError ||
+                    error instanceof RangeError) {
+                    return res.status(400).json({
+                        error: error.message
+                    });
+                }
+
+                if (error.message === 'Character does not exist') {
+                    return res.status(404).end();
+                }
+
+                return next(error);
+            }
         }
     );
 
@@ -130,22 +160,37 @@ function createCharactersRouter(filePath, picturesDirectory) {
         '/:character_id',
         upload.single('picture'),
         async (req, res, next) => {
-            // Conserver notre gestion actuelle des erreurs.
+            try {
+                const id = req.params.character_id;
 
-            const id = req.params.character_id;
+                const data = req.is('multipart/form-data')
+                    ? normalizeMultipartBody(req.body)
+                    : req.body;
 
-            const data = req.is('multipart/form-data')
-                ? normalizeMultipartBody(req.body)
-                : req.body;
+                const updated = await characterService.modify(
+                    id,
+                    data,
+                    req.file
+                );
 
-            // Dans le bloc try existant :
-            const updated = await characterService.modify(
-                id,
-                data,
-                req.file
-            );
+                return res.status(200).json(
+                    serializeCharacter(updated, req)
+                );
 
-            return res.status(200).json(updated);
+            } catch (error) {
+                if (error instanceof TypeError ||
+                    error instanceof RangeError) {
+                    return res.status(400).json({
+                        error: error.message
+                    });
+                }
+
+                if (error.message === 'Character does not exist') {
+                    return res.status(404).end();
+                }
+
+                return next(error);
+            }
         }
     );
 
