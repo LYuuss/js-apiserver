@@ -6,6 +6,8 @@ import logger from 'morgan';
 import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
 import infoRouter from './routes/info.js';
+import createCharactersRouter from './routes/characters.js';
+import createPicturesRouter from './routes/pictures.js'
 
 var app = express();
 
@@ -21,9 +23,9 @@ app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/info', infoRouter);
 
-import createCharactersRouter from './routes/characters.js';
 app.use('/characters', createCharactersRouter());
 
+app.use('/pictures', createPicturesRouter());
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
   next(createError(404));

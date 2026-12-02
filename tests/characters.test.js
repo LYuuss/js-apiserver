@@ -8,6 +8,8 @@ import { startTestServer } from '../test-utils/startTestServer.js';
 import createCharactersRouter from '../src/routes/characters.js';
 import { findAll, findBySub, save } from '../src/repositories/characterRepository.js';
 import CharacterService from '../src/services/characterService.js';
+import createPicturesRouter from '../src/routes/pictures.js';
+import { randomUUID } from 'node:crypto';
 
 
 async function createTestFile(t) {
@@ -50,13 +52,32 @@ async function seedAchille(filePath) {
 async function createCharactersTestApp(t) {
     const filePath = await createTestFile(t);
 
+    const picturesDirectory = path.join(
+        path.dirname(filePath),
+        'pictures'
+    );
+
+    await fs.mkdir(picturesDirectory, {
+        recursive: true
+    });
+
     const testApp = express();
+
     testApp.use(express.json());
-    testApp.use('/characters', createCharactersRouter(filePath));
+
+    testApp.use(
+        '/characters',
+        createCharactersRouter(filePath, picturesDirectory)
+    );
+
+    testApp.use(
+        '/pictures',
+        createPicturesRouter(picturesDirectory)
+    );
 
     const urlRoot = await startTestServer(t, testApp);
 
-    return { filePath, urlRoot };
+    return { filePath, urlRoot, picturesDirectory };
 }
 
 
@@ -342,4 +363,321 @@ test('DELETE /characters/inexistant retourne 404', async (t) => {
 
     const characters = await findAll(filePath);
     assert.deepStrictEqual(characters, []);
+});
+
+test('POST /characters enregistre une image accessible par GET', async (t) => {
+    const { filePath, urlRoot, picturesDirectory } =
+        await createCharactersTestApp(t);
+
+    const image = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
+        'base64'
+    );
+
+    const form = new FormData();
+
+    form.append('name', 'Achille');
+    form.append('is_deity', 'false');
+    form.append('strength', '60');
+    form.append('beauty', '45');
+    form.append('politics', '30');
+    form.append('vitality', '55');
+
+    form.append(
+        'picture',
+        new Blob([image], { type: 'image/png' }),
+        'achille.png'
+    );
+
+    const response = await fetch(`${urlRoot}/characters`, {
+        method: 'POST',
+        body: form
+    });
+
+    assert.equal(response.status, 201);
+
+    const character = await response.json();
+
+    assert.equal(character.name, 'Achille');
+    assert.ok(character.picture.startsWith(`${urlRoot}/pictures/`));
+
+    const persisted = await findBySub(character.sub, filePath);
+
+    const pictureUrl = new URL(character.picture);
+
+    assert.equal(persisted.picture, pictureUrl.pathname);
+
+    const filename = path.basename(pictureUrl.pathname);
+
+    const storedImage = await fs.readFile(
+        path.join(picturesDirectory, filename)
+    );
+
+    assert.deepStrictEqual(storedImage, image);
+
+    const imageResponse = await fetch(character.picture);
+
+    assert.equal(imageResponse.status, 200);
+
+    assert.equal(
+        imageResponse.headers.get('content-type'),
+        'image/png'
+    );
+
+    const downloadedImage = Buffer.from(
+        await imageResponse.arrayBuffer()
+    );
+
+    assert.deepStrictEqual(downloadedImage, image);
+
+    const getResponse = await fetch(
+        `${urlRoot}/characters/${character.sub}`
+    );
+
+    assert.equal(getResponse.status, 200);
+
+    const retrieved = await getResponse.json();
+
+    assert.deepStrictEqual(retrieved, character);
+});
+
+test('GET /pictures retourne 404 pour une image inexistante', async (t) => {
+    const { urlRoot } = await createCharactersTestApp(t);
+
+    const filename = `${randomUUID()}.png`;
+
+    const response = await fetch(
+        `${urlRoot}/pictures/${filename}`
+    );
+
+    assert.equal(response.status, 404);
+
+    assert.deepStrictEqual(await response.json(), {
+        error: 'Picture not found'
+    });
+});
+
+const pngImage = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
+    'base64'
+);
+
+function makeCharacterForm(data, image) {
+    const form = new FormData();
+
+    for (const [key, value] of Object.entries(data)) {
+        form.append(key, String(value));
+    }
+
+    if (image) {
+        form.append(
+            'picture',
+            new Blob([image], { type: 'image/png' }),
+            'picture.png'
+        );
+    }
+
+    return form;
+}
+
+async function createCharacterWithPicture(urlRoot) {
+    const form = makeCharacterForm(makeAchille(), pngImage);
+
+    const response = await fetch(`${urlRoot}/characters`, {
+        method: 'POST',
+        body: form
+    });
+
+    assert.equal(response.status, 201);
+
+    return response.json();
+}
+
+test('PUT remplace également l’image du personnage', async (t) => {
+    const { urlRoot } = await createCharactersTestApp(t);
+
+    const achille = await createCharacterWithPicture(urlRoot);
+
+    const form = makeCharacterForm(
+        makeAchille({ strength: 50 }),
+        pngImage
+    );
+
+    const response = await fetch(
+        `${urlRoot}/characters/${achille.sub}`,
+        {
+            method: 'PUT',
+            body: form
+        }
+    );
+
+    assert.equal(response.status, 200);
+
+    const updated = await response.json();
+
+    assert.equal(updated.sub, achille.sub);
+    assert.equal(updated.strength, 50);
+    assert.ok(updated.picture);
+    assert.notEqual(updated.picture, achille.picture);
+
+    const oldPicture = await fetch(
+        achille.picture
+    );
+
+    assert.equal(oldPicture.status, 404);
+
+    const newPicture = await fetch(
+        updated.picture
+    );
+
+    assert.equal(newPicture.status, 200);
+
+    assert.deepStrictEqual(
+        Buffer.from(await newPicture.arrayBuffer()),
+        pngImage
+    );
+});
+
+test('PUT sans image supprime l’ancienne image', async (t) => {
+    const { urlRoot } = await createCharactersTestApp(t);
+
+    const achille = await createCharacterWithPicture(urlRoot);
+
+    const response = await fetch(
+        `${urlRoot}/characters/${achille.sub}`,
+        {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(makeAchille())
+        }
+    );
+
+    assert.equal(response.status, 200);
+
+    const updated = await response.json();
+
+    assert.equal(updated.picture, undefined);
+
+    const oldPicture = await fetch(
+        achille.picture
+    );
+
+    assert.equal(oldPicture.status, 404);
+});
+
+test('PATCH remplace l’image sans modifier les autres propriétés', async (t) => {
+    const { urlRoot } = await createCharactersTestApp(t);
+
+    const achille = await createCharacterWithPicture(urlRoot);
+
+    const form = makeCharacterForm({}, pngImage);
+
+    const response = await fetch(
+        `${urlRoot}/characters/${achille.sub}`,
+        {
+            method: 'PATCH',
+            body: form
+        }
+    );
+
+    assert.equal(response.status, 200);
+
+    const updated = await response.json();
+
+    assert.ok(updated.picture);
+    assert.notEqual(updated.picture, achille.picture);
+
+    assert.deepStrictEqual(updated, {
+        ...achille,
+        picture: updated.picture
+    });
+
+    const oldPicture = await fetch(
+        achille.picture
+    );
+
+    assert.equal(oldPicture.status, 404);
+
+    const newPicture = await fetch(
+        updated.picture
+    );
+
+    assert.equal(newPicture.status, 200);
+
+    assert.deepStrictEqual(
+        Buffer.from(await newPicture.arrayBuffer()),
+        pngImage
+    );
+});
+
+test('PATCH sans image conserve l’image existante', async (t) => {
+    const { urlRoot } = await createCharactersTestApp(t);
+
+    const achille = await createCharacterWithPicture(urlRoot);
+
+    const response = await fetch(
+        `${urlRoot}/characters/${achille.sub}`,
+        {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                strength: 40
+            })
+        }
+    );
+
+    assert.equal(response.status, 200);
+
+    const updated = await response.json();
+
+    assert.equal(updated.strength, 40);
+    assert.equal(updated.picture, achille.picture);
+
+    const pictureResponse = await fetch(
+        updated.picture
+    );
+
+    assert.equal(pictureResponse.status, 200);
+
+    assert.deepStrictEqual(
+        Buffer.from(await pictureResponse.arrayBuffer()),
+        pngImage
+    );
+});
+
+test('DELETE supprime le personnage et son image', async (t) => {
+    const { filePath, urlRoot, picturesDirectory } =
+        await createCharactersTestApp(t);
+
+    const achille = await createCharacterWithPicture(urlRoot);
+
+    const response = await fetch(
+        `${urlRoot}/characters/${achille.sub}`,
+        {
+            method: 'DELETE'
+        }
+    );
+
+    assert.equal(response.status, 204);
+
+    const character = await findBySub(
+        achille.sub,
+        filePath
+    );
+
+    assert.equal(character, null);
+
+    const pictureResponse = await fetch(
+        achille.picture
+    );
+
+    assert.equal(pictureResponse.status, 404);
+
+    const files = await fs.readdir(picturesDirectory);
+
+    assert.deepStrictEqual(files, []);
 });

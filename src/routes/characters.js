@@ -1,6 +1,6 @@
 import express from 'express';
-
 import multer from 'multer';
+import CharacterService from '../services/characterService.js';
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -8,9 +8,6 @@ const upload = multer({
         fileSize: 2 * 1024 * 1024
     }
 });
-
-import CharacterService from '../services/characterService.js';
-
 
 function normalizeMultipartBody(body) {
     const data = { ...body };
@@ -41,9 +38,22 @@ function normalizeMultipartBody(body) {
     return data;
 };
 
-function createCharactersRouter(filePath) {
+function serializeCharacter(character, req) {
+    if (!character.picture?.startsWith('/pictures/')) {
+        return character;
+    }
+
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+
+    return {
+        ...character,
+        picture: new URL(character.picture, baseUrl).href
+    };
+}
+
+function createCharactersRouter(filePath, picturesDirectory) {
     const router = express.Router();
-    const characterService = new CharacterService(filePath);
+    const characterService = new CharacterService(filePath, picturesDirectory);
 
     router.get('/:character_id', async (req, res) => {
         const character = await characterService.getById(
@@ -57,7 +67,7 @@ function createCharactersRouter(filePath) {
             });
         }
 
-        return res.json(character);
+        return res.json(serializeCharacter(character, req));;
     });
 
     router.post('/', upload.single('picture'), async (req, res, next) => {
@@ -67,9 +77,11 @@ function createCharactersRouter(filePath) {
                 ? normalizeMultipartBody(req.body)
                 : req.body;
 
-            const saved = await characterService.create(data, filePath);
+            const saved = await characterService.create(data, req.file);
 
-            return res.status(201).json(saved);
+            return res.status(201).json(
+                serializeCharacter(saved, req)
+            );
         } 
         catch(error) {
             if(error.name === "TypeError" || error.name === "RangeError") {
@@ -91,7 +103,7 @@ function createCharactersRouter(filePath) {
         const id = req.params.character_id;
 
         try {
-            await characterService.erase(id, filePath);
+            await characterService.erase(id);
 
             return res.status(204).end();
 
@@ -106,52 +118,81 @@ function createCharactersRouter(filePath) {
         }
     });
 
-    router.put('/:character_id', async(req, res, next) => {
-        const id = req.params.character_id;
-        const data = req.body;
+    router.put(
+        '/:character_id',
+        upload.single('picture'),
+        async (req, res, next) => {
+            try {
+                const id = req.params.character_id;
 
-        try{
-            const updated = await characterService.replace(id, req.body);
-            return res.status(200).json(updated);   
-        } catch(error) {
-            if(error.name === "TypeError" || error.name === "RangeError") {
-                return res.status(400).json({
-                    error: error.message
-                });
+                const data = req.is('multipart/form-data')
+                    ? normalizeMultipartBody(req.body)
+                    : req.body;
+
+                const updated = await characterService.replace(
+                    id,
+                    data,
+                    req.file
+                );
+
+                return res.status(200).json(
+                    serializeCharacter(updated, req)
+                );
+
+            } catch (error) {
+                if (error instanceof TypeError ||
+                    error instanceof RangeError) {
+                    return res.status(400).json({
+                        error: error.message
+                    });
+                }
+
+                if (error.message === 'Character does not exist') {
+                    return res.status(404).end();
+                }
+
+                return next(error);
             }
-            if(error.message === "Character does not exist"){
-                return res.status(404).end();
-            }
-            
-            return next(error);
         }
-    });
+    );
 
-    router.patch('/:character_id', async(req, res, next) => {
-        const id = req.params.character_id;
-        const data = req.body;
+    router.patch(
+        '/:character_id',
+        upload.single('picture'),
+        async (req, res, next) => {
+            try {
+                const id = req.params.character_id;
 
-        try{
-            const updated = await characterService.modify(id, data, filePath);
-            return res.status(200).json(updated);
-        } catch(error) {
-            if(error.name === "TypeError" || error.name === "RangeError") {
-                return res.status(400).json({
-                    error: error.message
-                });
+                const data = req.is('multipart/form-data')
+                    ? normalizeMultipartBody(req.body)
+                    : req.body;
+
+                const updated = await characterService.modify(
+                    id,
+                    data,
+                    req.file
+                );
+
+                return res.status(200).json(
+                    serializeCharacter(updated, req)
+                );
+
+            } catch (error) {
+                if (error instanceof TypeError ||
+                    error instanceof RangeError) {
+                    return res.status(400).json({
+                        error: error.message
+                    });
+                }
+
+                if (error.message === 'Character does not exist') {
+                    return res.status(404).end();
+                }
+
+                return next(error);
             }
-            if(error.message === "Already exist"){
-                return res.status(404).json({
-                    error: error.message
-                });
-            }
-            if(error.message === "Character does not exist"){
-                return res.status(404).end();
-            }
-            
-            return next(error);
         }
-    });
+    );
 
     return router;
 }

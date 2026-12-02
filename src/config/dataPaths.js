@@ -19,3 +19,7 @@ export function getCharactersFilePath() {
         'characters.json'
     );
 }
+
+export function getPicturesDirectory() {
+    return path.join(getDataDirectory(), 'pictures');
+}
