@@ -8,6 +8,7 @@ import usersRouter from './routes/users.js';
 import infoRouter from './routes/info.js';
 import createCharactersRouter from './routes/characters.js';
 import createPicturesRouter from './routes/pictures.js'
+import createCheckRulesRouter from './routes/checkRules.js';
 
 var app = express();
 
@@ -22,10 +23,10 @@ app.use(express.urlencoded({ extended: false }));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/info', infoRouter);
-
 app.use('/characters', createCharactersRouter());
-
 app.use('/pictures', createPicturesRouter());
+app.use('/check_rules', createCheckRulesRouter());
+
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
   next(createError(404));

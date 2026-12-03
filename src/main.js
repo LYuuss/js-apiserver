@@ -8,6 +8,8 @@ import app from './app.js';
 import Debug from 'debug';
 const debug = Debug('js-apiserver:server');
 import http from 'node:http';
+import { seedCharacters } from './seeds/characters.js';
+import { argv } from 'node:process';
 
 /**
  * Get port from environment and store in Express.
@@ -58,6 +60,10 @@ try {
     if (error.code !== 'EEXIST') {
         throw error;
     }
+}
+
+if (argv.includes('--seeds')) {
+    await seedCharacters();
 }
 /**
  * Listen on provided port, on all network interfaces.
