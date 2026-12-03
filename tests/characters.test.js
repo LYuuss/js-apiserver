@@ -80,6 +80,49 @@ async function createCharactersTestApp(t) {
     return { filePath, urlRoot, picturesDirectory };
 }
 
+test('GET /characters retourne une liste vide', async (t) => {
+    const { urlRoot } = await createCharactersTestApp(t);
+
+    const response = await fetch(`${urlRoot}/characters`);
+
+    assert.equal(response.status, 200);
+    assert.deepStrictEqual(await response.json(), []);
+});
+
+test('GET /characters retourne tous les personnages', async (t) => {
+    const { filePath, urlRoot } = await createCharactersTestApp(t);
+
+    const service = new CharacterService(filePath);
+
+    const achille = await service.create(makeAchille());
+
+    const hector = await service.create(makeAchille({
+        name: 'Hector'
+    }));
+
+    const response = await fetch(`${urlRoot}/characters`);
+
+    assert.equal(response.status, 200);
+
+    const characters = await response.json();
+
+    assert.equal(characters.length, 2);
+
+    assert.deepStrictEqual(characters, await findAll(filePath));
+
+    assert.notEqual(achille.sub, hector.sub);
+});
+
+test('GET /characters retourne les URL absolues des images', async (t) => {
+    const { urlRoot } = await createCharactersTestApp(t);
+
+    const achille = await createCharacterWithPicture(urlRoot);
+
+    const response = await fetch(`${urlRoot}/characters`);
+
+    assert.equal(response.status, 200);
+    assert.deepStrictEqual(await response.json(), [achille]);
+});
 
 test('Get /characters/inexistant retourne 404 character introuvable', async (t) => {
     const filePath = await createTestFile(t);

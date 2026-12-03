@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node src/main.js",
     "start:watch": "node --watch-path=./src src/main.js",
+    "start:seeds": "node src/main.js --seeds",
+    "seed:pictures": "node scripts/seed-pictures.js",
     "test:ci": "node --test"
   },
   "dependencies": {

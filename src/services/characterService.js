@@ -9,6 +9,10 @@ class CharacterService {
         this.pictureService = new PictureService(picturesDirectory);
     }
 
+    async getAll() {
+        return await characterRepo.findAll(this.filePath);
+    }
+    
     async getById(sub, filePath) {
         return characterRepo.findBySub(sub, filePath);
     }

@@ -55,6 +55,16 @@ function createCharactersRouter(filePath, picturesDirectory) {
     const router = express.Router();
     const characterService = new CharacterService(filePath, picturesDirectory);
 
+    router.get('/', async (req, res) => {
+        const characters = await characterService.getAll();
+
+        return res.json(
+            characters.map(character =>
+                serializeCharacter(character, req)
+            )
+        );
+    });
+
     router.get('/:character_id', async (req, res) => {
         const character = await characterService.getById(
             req.params.character_id,
