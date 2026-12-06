@@ -52,10 +52,9 @@ try {
 
 try {
     await fs.writeFile(
-        getPicturesDirectory(),
-        '[]',
-        { flag: 'wx' }
-    );
+        getPicturesDirectory(),{ 
+        recursive:true 
+    });
 } catch (error) {
     if (error.code !== 'EEXIST') {
         throw error;
