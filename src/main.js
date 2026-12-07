@@ -51,7 +51,7 @@ try {
 }
 
 try {
-    await fs.writeFile(
+    await fs.mkdir(
         getPicturesDirectory(),{ 
         recursive:true 
     });
