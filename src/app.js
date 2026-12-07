@@ -9,6 +9,7 @@ import infoRouter from './routes/info.js';
 import createCharactersRouter from './routes/characters.js';
 import createPicturesRouter from './routes/pictures.js'
 import createCheckRulesRouter from './routes/checkRules.js';
+import createFightRouter from './routes/fight.js';
 
 var app = express();
 
@@ -26,6 +27,7 @@ app.use('/info', infoRouter);
 app.use('/characters', createCharactersRouter());
 app.use('/pictures', createPicturesRouter());
 app.use('/check_rules', createCheckRulesRouter());
+app.use('/fight', createFightRouter());
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
