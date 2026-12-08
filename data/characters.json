@@ -1,18 +1,5 @@
 [
   {
-    "sub": "zeus",
-    "name": "Zeus",
-    "is_deity": true
-  },
-  {
-    "sub": "athena",
-    "name": "Athena",
-    "is_deity": true,
-    "parents_sub": [
-      "zeus"
-    ]
-  },
-  {
     "is_deity": false,
     "sub": "6e521292-5fd2-4bba-a9a5-f43a7feee997",
     "name": "Achille",

@@ -34,6 +34,6 @@ build/
 *.swp
 *~
 
-# Conserver package-lock.json, .nvmrc, src/, routes/, tests/, data/,
-# ainsi que les images et ressources créées à la main.
+# Conserver package-lock.json, .nvmrc, src/, routes/, tests/
 requete.txt
+data/
