@@ -10,6 +10,7 @@ import createCharactersRouter from './routes/characters.js';
 import createPicturesRouter from './routes/pictures.js'
 import createCheckRulesRouter from './routes/checkRules.js';
 import createFightRouter from './routes/fight.js';
+import cachePolicy from './middlewares/cachePolicy.js';
 
 var app = express();
 
@@ -17,6 +18,7 @@ var app = express();
 app.set('views', path.join(import.meta.dirname, '..', 'views'));
 app.set('view engine', 'ejs');
 
+app.use(cachePolicy);
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
