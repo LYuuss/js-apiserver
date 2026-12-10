@@ -36,4 +36,3 @@ build/
 
 # Conserver package-lock.json, .nvmrc, src/, routes/, tests/
 requete.txt
-data/
