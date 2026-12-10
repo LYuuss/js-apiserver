@@ -50,16 +50,9 @@ try {
     }
 }
 
-try {
-    await fs.mkdir(
-        getPicturesDirectory(),{ 
-        recursive:true 
-    });
-} catch (error) {
-    if (error.code !== 'EEXIST') {
-        throw error;
-    }
-}
+await fs.mkdir(getPicturesDirectory(), {
+    recursive: true
+});
 
 if (argv.includes('--seeds')) {
     await seedCharacters();
