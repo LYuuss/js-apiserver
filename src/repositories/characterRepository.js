@@ -1,174 +1,162 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import lockfile from 'proper-lockfile';
+
 import Character from '../models/Character.js';
 import { getCharactersFilePath } from '../config/dataPaths.js';
 
 async function findAll(filePath = getCharactersFilePath()) {
-    const characters = await fs.readFile(filePath, 'utf8');
-    return JSON.parse(characters);
+    const content = await fs.readFile(filePath, 'utf8');
+
+    return JSON.parse(content);
 }
 
 async function findBySub(sub, filePath = getCharactersFilePath()) {
     const characters = await findAll(filePath);
+
     return characters.find(c => c.sub === sub) ?? null;
 }
 
-const queues = new Map();
+async function writeCharacters(filePath, characters) {
+    const directory = await fs.mkdtemp(
+        path.join(path.dirname(filePath), '.characters-')
+    );
+
+    const temporaryFile = path.join(directory, 'characters.json');
+
+    try {
+        await fs.writeFile(
+            temporaryFile,
+            JSON.stringify(characters, null, 2),
+            { encoding: 'utf8', flush: true }
+        );
+
+        await fs.rename(temporaryFile, filePath);
+    } finally {
+        await fs.rm(directory, {
+            recursive: true,
+            force: true
+        }).catch(console.error);
+    }
+}
+
+async function mutate(filePath, operation) {
+    const absolutePath = await fs.realpath(filePath);
+
+    const release = await lockfile.lock(absolutePath, {
+        stale: 30000,
+        retries: {
+            retries: 60,
+            factor: 1,
+            minTimeout: 50,
+            maxTimeout: 100,
+            randomize: true
+        }
+    });
+
+    try {
+        const characters = await findAll(absolutePath);
+
+        const result = await operation(characters);
+
+        await writeCharacters(absolutePath, characters);
+
+        return result;
+    } finally {
+        await release().catch(console.error);
+    }
+}
 
 async function save(character, filePath = getCharactersFilePath()) {
-    const queue = queues.get(filePath) ?? Promise.resolve();
-
-    const operation = queue.then(async () => {
-        const characters = await findAll(filePath);
-
+    return mutate(filePath, characters => {
         if (characters.some(c => c.sub === character.sub)) {
             throw new Error('Already exists');
         }
 
         characters.push(character);
 
-        await fs.writeFile(
-            filePath,
-            JSON.stringify(characters, null, 2),
-            'utf8'
-        );
-
         return character;
     });
-
-    const tail = operation.catch(() => {});
-
-    queues.set(filePath, tail);
-
-    tail.then(() => {
-        if (queues.get(filePath) === tail) {
-            queues.delete(filePath);
-        }
-    });
-
-    return operation;
 }
 
-async function remove(sub, filePath = getCharactersFilePath()){
-    
-    const queue = queues.get(filePath)?? Promise.resolve();
-    
-    const operation = queue.then(async () => {
-        const characters = await findAll(filePath);
-
+async function remove(sub, filePath = getCharactersFilePath()) {
+    return mutate(filePath, characters => {
         const index = characters.findIndex(c => c.sub === sub);
-        if(index === -1){
-            throw new Error("Character does not exist");
+
+        if (index === -1) {
+            throw new Error('Character does not exist');
         }
 
-        characters.splice(index, 1);
+        const [previous] = characters.splice(index, 1);
 
-        await fs.writeFile(
-            filePath,
-            JSON.stringify(characters, null, 2),
-            'utf8'
-        );
-
+        return previous;
     });
+}
 
-    const tail = operation.catch(() => {});
-
-    queues.set(filePath, tail);
-    
-    tail.then(() => {
-        if(queues.get(filePath) === tail){
-            queues.delete(filePath);
-        }
-    });
-
-    return operation;
-
-};
-
-async function fullUpdate(sub, character, filePath = getCharactersFilePath()){
-    const queue = queues.get(filePath)?? Promise.resolve();
-    
-    const operation = queue.then(async () => {
-        const characters = await findAll(filePath);
-
+async function update(sub, transform, filePath = getCharactersFilePath()) {
+    return mutate(filePath, async characters => {
         const index = characters.findIndex(c => c.sub === sub);
-        if(index === -1){
-            throw new Error("Character does not exist");
+
+        if (index === -1) {
+            throw new Error('Character does not exist');
         }
-        if (characters.some((c, i) =>
-            i !== index && c.sub === character.sub
+
+        const previous = characters[index];
+
+        const updated = await transform(previous);
+
+        if (characters.some(
+            (c, i) => i !== index && c.sub === updated.sub
         )) {
             throw new Error('Already exists');
         }
 
-        characters[index] = {...character, sub};
-        
-        await fs.writeFile(
-            filePath,
-            JSON.stringify(characters, null, 2),
-            'utf8'
-        );
-        return characters[index];
-    });
-
-    const tail = operation.catch(() => {});
-
-    queues.set(filePath, tail);
-    
-    tail.then(() => {
-        if(queues.get(filePath) === tail){
-            queues.delete(filePath);
-        }
-    });
-
-    return operation;
-};
-
-async function partialUpdate(sub, params, filePath = getCharactersFilePath()){
-    const queue = queues.get(filePath)?? Promise.resolve();
-    
-    const operation = queue.then(async () => {
-        const characters = await findAll(filePath);
-
-        const index = characters.findIndex(c => c.sub === sub);
-
-        if(index === -1){
-            throw new Error("Character does not exist");
-        }
-
-        const updated = new Character({
-            ...characters[index],
-            ...params,
-            sub
-        });
-
-        if (characters.some((c, i) =>
-            i !== index && c.sub === updated.sub
-        )) {
-            throw new Error('Already exists');
-        }
+        updated.sub = sub;
 
         characters[index] = updated;
-        await fs.writeFile(
-            filePath,
-            JSON.stringify(characters, null, 2),
-            'utf8'
-        );
-        
-        return updated;
+
+        return { previous, updated };
     });
+}
 
-    const tail = operation.catch(() => {});
+async function fullUpdate(
+    sub,
+    character,
+    filePath = getCharactersFilePath()
+) {
+    const { updated } = await update(
+        sub,
+        () => ({ ...character }),
+        filePath
+    );
 
-    queues.set(filePath, tail);
-    
-    tail.then(() => {
-        if(queues.get(filePath) === tail){
-            queues.delete(filePath);
-        }
-    });
+    return updated;
+}
 
-    return operation;
+async function partialUpdate(
+    sub,
+    params,
+    filePath = getCharactersFilePath()
+) {
+    const { updated } = await update(
+        sub,
+        previous => new Character({
+            ...previous,
+            ...params,
+            sub
+        }),
+        filePath
+    );
+
+    return updated;
+}
+
+export {
+    findAll,
+    findBySub,
+    save,
+    remove,
+    update,
+    fullUpdate,
+    partialUpdate
 };
-
-export { findAll, findBySub, save, remove, fullUpdate, partialUpdate };

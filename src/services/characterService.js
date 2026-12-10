@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+
 import Character from '../models/Character.js';
 import * as characterRepo from '../repositories/characterRepository.js';
 import PictureService from './pictureService.js';
@@ -10,11 +11,29 @@ class CharacterService {
     }
 
     async getAll() {
-        return await characterRepo.findAll(this.filePath);
+        return characterRepo.findAll(this.filePath);
     }
-    
-    async getById(sub, filePath) {
+
+    async getById(sub, filePath = this.filePath) {
         return characterRepo.findBySub(sub, filePath);
+    }
+
+    async createPicture(file) {
+        if (!file) {
+            return undefined;
+        }
+
+        const filename = await this.pictureService.create(file);
+
+        return `/pictures/${filename}`;
+    }
+
+    async cleanupPicture(reference) {
+        try {
+            await this.pictureService.remove(reference);
+        } catch (error) {
+            console.error('Picture cleanup failed:', error);
+        }
     }
 
     async create(data, file) {
@@ -24,99 +43,99 @@ class CharacterService {
             picture: undefined
         });
 
-        if (file) {
-            const filename = await this.pictureService.create(file);
+        try {
+            character.picture = await this.createPicture(file);
 
-            character.picture = `/pictures/${filename}`;
+            return await characterRepo.save(
+                character,
+                this.filePath
+            );
+        } catch (error) {
+            await this.cleanupPicture(character.picture);
+
+            throw error;
         }
-
-        return characterRepo.save(character, this.filePath);
     }
-    
+
     async erase(sub) {
-        const current = await characterRepo.findBySub(
+        const previous = await characterRepo.remove(
             sub,
             this.filePath
         );
 
-        if (!current) {
-            throw new Error('Character does not exist');
-        }
-
-        await characterRepo.remove(sub, this.filePath);
-
-        await this.pictureService.remove(current.picture);
+        await this.cleanupPicture(previous.picture);
     }
-    
+
     async replace(sub, data, file) {
-        const current = await characterRepo.findBySub(
-            sub,
-            this.filePath
-        );
+        let newPicture;
 
-        if (!current) {
-            throw new Error('Character does not exist');
+        try {
+            const { previous, updated } = await characterRepo.update(
+                sub,
+                async () => {
+                    const character = new Character({
+                        ...data,
+                        sub,
+                        picture: undefined
+                    });
+
+                    newPicture = await this.createPicture(file);
+
+                    character.picture = newPicture;
+
+                    return character;
+                },
+                this.filePath
+            );
+
+            await this.cleanupPicture(previous.picture);
+
+            return updated;
+        } catch (error) {
+            await this.cleanupPicture(newPicture);
+
+            throw error;
         }
-
-        const character = new Character({
-            ...data,
-            sub,
-            picture: undefined
-        });
-
-        if (file) {
-            const filename = await this.pictureService.create(file);
-            character.picture = `/pictures/${filename}`;
-        }
-
-        const updated = await characterRepo.fullUpdate(
-            sub,
-            character,
-            this.filePath
-        );
-
-        await this.pictureService.remove(current.picture);
-
-        return updated;
     }
 
     async modify(sub, params, file) {
-        const current = await characterRepo.findBySub(
-            sub,
-            this.filePath
-        );
-
-        if (!current) {
-            throw new Error('Character does not exist');
-        }
-
         const changes = { ...params };
 
         delete changes.picture;
 
-        if (file) {
-            // Valider les données avant de créer l'image.
-            new Character({
-                ...current,
-                ...changes,
-                sub
-            });
+        let newPicture;
 
-            const filename = await this.pictureService.create(file);
-            changes.picture = `/pictures/${filename}`;
+        try {
+            const { previous, updated } = await characterRepo.update(
+                sub,
+                async current => {
+                    const character = new Character({
+                        ...current,
+                        ...changes,
+                        sub
+                    });
+
+                    if (file) {
+                        newPicture = await this.createPicture(file);
+
+                        character.picture = newPicture;
+                    }
+
+                    return character;
+                },
+                this.filePath
+            );
+
+            if (file) {
+                await this.cleanupPicture(previous.picture);
+            }
+
+            return updated;
+        } catch (error) {
+            await this.cleanupPicture(newPicture);
+
+            throw error;
         }
-
-        const updated = await characterRepo.partialUpdate(
-            sub,
-            changes,
-            this.filePath
-        );
-
-        if (file) {
-            await this.pictureService.remove(current.picture);
-        }
-
-        return updated;
     }
 }
 

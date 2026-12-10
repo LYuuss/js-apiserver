@@ -724,3 +724,55 @@ test('DELETE supprime le personnage et son image', async (t) => {
 
     assert.deepStrictEqual(files, []);
 });
+
+test('Deux PATCH simultanés ne laissent aucune image orpheline', async (t) => {
+    const { filePath, urlRoot, picturesDirectory } =
+        await createCharactersTestApp(t);
+
+    const achille = await createCharacterWithPicture(urlRoot);
+
+    const responses = await Promise.all(
+        [40, 50].map(strength =>
+            fetch(`${urlRoot}/characters/${achille.sub}`, {
+                method: 'PATCH',
+                body: makeCharacterForm({ strength }, pngImage)
+            })
+        )
+    );
+
+    for (const response of responses) {
+        assert.equal(response.status, 200);
+        await response.json();
+    }
+
+    const persisted = await findBySub(achille.sub, filePath);
+
+    const files = await fs.readdir(picturesDirectory);
+
+    assert.deepStrictEqual(files, [
+        path.basename(persisted.picture)
+    ]);
+});
+
+test('Un échec de persistance ne laisse pas une image orpheline', async (t) => {
+    const { filePath, picturesDirectory } =
+        await createCharactersTestApp(t);
+
+    const service = new CharacterService(
+        path.join(path.dirname(filePath), 'inexistant.json'),
+        picturesDirectory
+    );
+
+    await assert.rejects(
+        service.create(makeAchille(), {
+            mimetype: 'image/png',
+            size: pngImage.length,
+            buffer: pngImage
+        })
+    );
+
+    assert.deepStrictEqual(
+        await fs.readdir(picturesDirectory),
+        []
+    );
+});

@@ -13,6 +13,10 @@ function normalizeBaseUrl(value) {
         throw new TypeError('Invalid protocol');
     }
 
+    if (url.username || url.password) {
+        throw new TypeError('Invalid team base URL');
+    }
+
     if (url.search || url.hash) {
         throw new TypeError('Invalid team base URL');
     }

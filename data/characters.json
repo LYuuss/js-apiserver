@@ -1,17 +1,391 @@
 [
   {
     "is_deity": false,
-    "sub": "6e521292-5fd2-4bba-a9a5-f43a7feee997",
+    "sub": "51ae1d57-1b58-4042-94bf-4185b4b6149b",
     "name": "Achille",
-    "picture": "/pictures/3ef9e566-fdfb-47e2-a401-f535ce34a1a7.webp",
+    "given_name": "Achille",
+    "picture": "/pictures/32c8931b-35f0-43d1-bf09-0e33400cde78.webp",
+    "parent_subs": [],
+    "sibling_subs": [],
+    "love_subs": [],
+    "hate_subs": [
+      "d744043b-7747-4064-bf95-51c1f0d05b90",
+      "9c08c0dc-f1da-4a8b-a539-4c775af245f0"
+    ],
+    "tutelary_deity_subs": [],
+    "strength": 60,
+    "beauty": 45,
+    "politics": 35,
+    "vitality": 60
+  },
+  {
+    "is_deity": false,
+    "sub": "d744043b-7747-4064-bf95-51c1f0d05b90",
+    "name": "Hector",
+    "given_name": "Hector",
+    "picture": "/pictures/13dcb3d1-c6a1-4c95-8927-97ec70b86d29.webp",
+    "parent_subs": [
+      "a1678db0-792d-4ab7-a602-caaa0453a9ab"
+    ],
+    "sibling_subs": [],
+    "love_subs": [
+      "a62b5a1c-5d82-491f-9b60-ba1039af8015"
+    ],
+    "hate_subs": [
+      "51ae1d57-1b58-4042-94bf-4185b4b6149b"
+    ],
+    "tutelary_deity_subs": [
+      "b14d4948-f38a-4fc9-9706-60d94ad06e84"
+    ],
+    "strength": 60,
+    "beauty": 50,
+    "politics": 50,
+    "vitality": 60
+  },
+  {
+    "is_deity": false,
+    "sub": "eda3f63c-e588-4262-bec2-7b68b34f5804",
+    "name": "Ulysse",
+    "given_name": "Ulysse",
+    "picture": "/pictures/22e6ff6a-3049-4362-9144-9332b555a77f.webp",
+    "parent_subs": [],
+    "sibling_subs": [],
+    "love_subs": [
+      "424b3e4f-5926-4f23-8a9f-816f4eba9051"
+    ],
+    "hate_subs": [],
+    "tutelary_deity_subs": [
+      "51422f97-3478-421b-b7d5-ca4eed2d56f9"
+    ],
+    "strength": 50,
+    "beauty": 45,
+    "politics": 60,
+    "vitality": 55
+  },
+  {
+    "is_deity": false,
+    "sub": "424b3e4f-5926-4f23-8a9f-816f4eba9051",
+    "name": "Pénélope",
+    "given_name": "Pénélope",
+    "picture": "/pictures/272b706a-44b0-4ce1-a521-36c219738954.webp",
+    "parent_subs": [],
+    "sibling_subs": [],
+    "love_subs": [
+      "eda3f63c-e588-4262-bec2-7b68b34f5804"
+    ],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 35,
+    "beauty": 55,
+    "politics": 60,
+    "vitality": 45
+  },
+  {
+    "is_deity": false,
+    "sub": "d6f7bdff-f0a4-4631-bde1-d4240e338f39",
+    "name": "Télémaque",
+    "given_name": "Télémaque",
+    "picture": "/pictures/b10bf52c-fb0d-4546-9284-afafad8b0275.webp",
+    "parent_subs": [
+      "eda3f63c-e588-4262-bec2-7b68b34f5804",
+      "424b3e4f-5926-4f23-8a9f-816f4eba9051"
+    ],
+    "sibling_subs": [],
+    "love_subs": [],
+    "hate_subs": [],
+    "tutelary_deity_subs": [
+      "51422f97-3478-421b-b7d5-ca4eed2d56f9"
+    ],
+    "strength": 50,
+    "beauty": 45,
+    "politics": 45,
+    "vitality": 50
+  },
+  {
+    "is_deity": false,
+    "sub": "9c08c0dc-f1da-4a8b-a539-4c775af245f0",
+    "name": "Agamemnon",
+    "given_name": "Agamemnon",
+    "picture": "/pictures/15688eb3-0115-4ac0-b69f-f09ec60aa2ce.webp",
+    "parent_subs": [],
+    "sibling_subs": [],
+    "love_subs": [],
+    "hate_subs": [
+      "51ae1d57-1b58-4042-94bf-4185b4b6149b"
+    ],
+    "tutelary_deity_subs": [],
+    "strength": 55,
+    "beauty": 45,
+    "politics": 60,
+    "vitality": 55
+  },
+  {
+    "is_deity": false,
+    "sub": "34c0d247-b48b-49dc-98f7-f4c94e067b8d",
+    "name": "Ménélas",
+    "given_name": "Ménélas",
+    "picture": "/pictures/01082434-7a20-4731-8eac-518d95cc360b.webp",
+    "parent_subs": [],
+    "sibling_subs": [],
+    "love_subs": [
+      "df9697c7-67c7-47c3-b24c-f634537f2c5d"
+    ],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 55,
+    "beauty": 50,
+    "politics": 50,
+    "vitality": 50
+  },
+  {
+    "is_deity": false,
+    "sub": "df9697c7-67c7-47c3-b24c-f634537f2c5d",
+    "name": "Hélène",
+    "given_name": "Hélène",
+    "picture": "/pictures/e60f6271-3aa0-408f-b777-da63e583cdd2.webp",
+    "parent_subs": [],
+    "sibling_subs": [],
+    "love_subs": [
+      "34c0d247-b48b-49dc-98f7-f4c94e067b8d"
+    ],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 35,
+    "beauty": 60,
+    "politics": 50,
+    "vitality": 45
+  },
+  {
+    "is_deity": false,
+    "sub": "a62b5a1c-5d82-491f-9b60-ba1039af8015",
+    "name": "Andromaque",
+    "given_name": "Andromaque",
+    "picture": "/pictures/cdd9b442-5e3b-4eb8-ad74-b8986f8d5ed3.webp",
+    "parent_subs": [],
+    "sibling_subs": [],
+    "love_subs": [
+      "d744043b-7747-4064-bf95-51c1f0d05b90"
+    ],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 35,
+    "beauty": 50,
+    "politics": 50,
+    "vitality": 45
+  },
+  {
+    "is_deity": false,
+    "sub": "a1678db0-792d-4ab7-a602-caaa0453a9ab",
+    "name": "Priam",
+    "given_name": "Priam",
+    "picture": "/pictures/9c1d4084-4792-4e2a-86aa-c1a259f80363.webp",
     "parent_subs": [],
     "sibling_subs": [],
     "love_subs": [],
     "hate_subs": [],
     "tutelary_deity_subs": [],
+    "strength": 35,
+    "beauty": 40,
+    "politics": 60,
+    "vitality": 60
+  },
+  {
+    "is_deity": true,
+    "sub": "8374d8c6-80b5-4d26-ae0c-42f8879753a5",
+    "name": "Zeus",
+    "given_name": "Zeus",
+    "picture": "/pictures/dc435d21-3432-4693-81df-3101799149d5.webp",
+    "parent_subs": [],
+    "sibling_subs": [
+      "32e6f019-9f36-4743-ac53-ae4d1523db73",
+      "08551571-0014-4ca3-a8d6-d5d8dfdcbb77",
+      "0bb5ff5d-5019-46ec-8479-5bbc748133f1"
+    ],
+    "love_subs": [
+      "0bb5ff5d-5019-46ec-8479-5bbc748133f1"
+    ],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 90,
+    "beauty": 75,
+    "politics": 95,
+    "vitality": 80
+  },
+  {
+    "is_deity": true,
+    "sub": "0bb5ff5d-5019-46ec-8479-5bbc748133f1",
+    "name": "Héra",
+    "given_name": "Héra",
+    "picture": "/pictures/f67b3969-9474-4ae2-8be5-2561ac855e5c.webp",
+    "parent_subs": [],
+    "sibling_subs": [
+      "8374d8c6-80b5-4d26-ae0c-42f8879753a5",
+      "32e6f019-9f36-4743-ac53-ae4d1523db73",
+      "08551571-0014-4ca3-a8d6-d5d8dfdcbb77"
+    ],
+    "love_subs": [
+      "8374d8c6-80b5-4d26-ae0c-42f8879753a5"
+    ],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
     "strength": 60,
+    "beauty": 80,
+    "politics": 90,
+    "vitality": 50
+  },
+  {
+    "is_deity": true,
+    "sub": "51422f97-3478-421b-b7d5-ca4eed2d56f9",
+    "name": "Athéna",
+    "given_name": "Athéna",
+    "picture": "/pictures/5992c73a-a0c9-4f8d-b5bb-6dd6179360c0.webp",
+    "parent_subs": [
+      "8374d8c6-80b5-4d26-ae0c-42f8879753a5"
+    ],
+    "sibling_subs": [],
+    "love_subs": [],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 75,
+    "beauty": 65,
+    "politics": 95,
+    "vitality": 65
+  },
+  {
+    "is_deity": true,
+    "sub": "32e6f019-9f36-4743-ac53-ae4d1523db73",
+    "name": "Poséidon",
+    "given_name": "Poséidon",
+    "picture": "/pictures/f8868554-4945-4e45-b051-8ca0b9b3af58.webp",
+    "parent_subs": [],
+    "sibling_subs": [
+      "8374d8c6-80b5-4d26-ae0c-42f8879753a5",
+      "08551571-0014-4ca3-a8d6-d5d8dfdcbb77",
+      "0bb5ff5d-5019-46ec-8479-5bbc748133f1"
+    ],
+    "love_subs": [],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 90,
+    "beauty": 55,
+    "politics": 65,
+    "vitality": 80
+  },
+  {
+    "is_deity": true,
+    "sub": "08551571-0014-4ca3-a8d6-d5d8dfdcbb77",
+    "name": "Hadès",
+    "given_name": "Hadès",
+    "picture": "/pictures/73b60d36-5620-4a41-877e-168c6416c5d5.webp",
+    "parent_subs": [],
+    "sibling_subs": [
+      "8374d8c6-80b5-4d26-ae0c-42f8879753a5",
+      "32e6f019-9f36-4743-ac53-ae4d1523db73",
+      "0bb5ff5d-5019-46ec-8479-5bbc748133f1"
+    ],
+    "love_subs": [],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 65,
+    "beauty": 55,
+    "politics": 80,
+    "vitality": 80
+  },
+  {
+    "is_deity": true,
+    "sub": "b14d4948-f38a-4fc9-9706-60d94ad06e84",
+    "name": "Apollon",
+    "given_name": "Apollon",
+    "picture": "/pictures/4868a6d9-87a1-4568-aa0d-e1a3755c1803.webp",
+    "parent_subs": [
+      "8374d8c6-80b5-4d26-ae0c-42f8879753a5"
+    ],
+    "sibling_subs": [
+      "e2731207-19db-417e-b5dc-ca7de2a64204"
+    ],
+    "love_subs": [],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 65,
+    "beauty": 95,
+    "politics": 55,
+    "vitality": 65
+  },
+  {
+    "is_deity": true,
+    "sub": "e2731207-19db-417e-b5dc-ca7de2a64204",
+    "name": "Artémis",
+    "given_name": "Artémis",
+    "picture": "/pictures/74e8c179-2eeb-4e66-aa2e-7e95ca87d78c.webp",
+    "parent_subs": [
+      "8374d8c6-80b5-4d26-ae0c-42f8879753a5"
+    ],
+    "sibling_subs": [
+      "b14d4948-f38a-4fc9-9706-60d94ad06e84"
+    ],
+    "love_subs": [],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 75,
+    "beauty": 70,
+    "politics": 50,
+    "vitality": 75
+  },
+  {
+    "is_deity": true,
+    "sub": "645d55c6-f096-4fbb-9ed7-8a264ed10cd6",
+    "name": "Arès",
+    "given_name": "Arès",
+    "picture": "/pictures/338057ad-11af-4e6e-a9dd-ea6d11898aad.webp",
+    "parent_subs": [
+      "8374d8c6-80b5-4d26-ae0c-42f8879753a5",
+      "0bb5ff5d-5019-46ec-8479-5bbc748133f1"
+    ],
+    "sibling_subs": [],
+    "love_subs": [
+      "b50cc2b6-9b84-49a9-892c-bcb6443be6e5"
+    ],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 95,
     "beauty": 45,
-    "politics": 30,
-    "vitality": 55
+    "politics": 45,
+    "vitality": 75
+  },
+  {
+    "is_deity": true,
+    "sub": "484b2879-9ad2-42ac-82c1-5de182645dc0",
+    "name": "Hermès",
+    "given_name": "Hermès",
+    "picture": "/pictures/f1d37ade-4333-493d-918c-cb40048fb5ef.webp",
+    "parent_subs": [
+      "8374d8c6-80b5-4d26-ae0c-42f8879753a5"
+    ],
+    "sibling_subs": [],
+    "love_subs": [],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 55,
+    "beauty": 65,
+    "politics": 80,
+    "vitality": 50
+  },
+  {
+    "is_deity": true,
+    "sub": "b50cc2b6-9b84-49a9-892c-bcb6443be6e5",
+    "name": "Aphrodite",
+    "given_name": "Aphrodite",
+    "picture": "/pictures/4ac1dbdd-1733-462c-a003-32be74ffe393.webp",
+    "parent_subs": [],
+    "sibling_subs": [],
+    "love_subs": [
+      "645d55c6-f096-4fbb-9ed7-8a264ed10cd6"
+    ],
+    "hate_subs": [],
+    "tutelary_deity_subs": [],
+    "strength": 35,
+    "beauty": 100,
+    "politics": 70,
+    "vitality": 45
   }
 ]

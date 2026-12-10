@@ -140,7 +140,9 @@ class FightService {
 
     async getJson(url) {
         const response = await this.fetchImpl(url, {
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(10000),
+            redirect: 'error',
+            cache: 'no-store'
         });
 
         if (!response.ok) {
