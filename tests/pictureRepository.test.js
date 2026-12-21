@@ -9,7 +9,7 @@ import {
     save,
     findById,
     remove
-} from '../src/repositories/pictureRepository.js';
+} from '@e12110037/js-npmpackage/server/repositories/pictureRepository.js';
 
 async function createTestDirectory(t) {
     const directory = await fs.mkdtemp(

@@ -4,9 +4,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { seedCharacters } from '../src/seeds/characters.js';
-import { findAll } from '../src/repositories/characterRepository.js';
-import TeamService from '../src/services/teamService.js';
+import { seedCharacters } from '@e12110037/js-npmpackage/server/seeds/characters.js';
+import { findAll } from '@e12110037/js-npmpackage/server/repositories/characterRepository.js';
+import TeamService from '@e12110037/js-npmpackage/server/services/teamService.js';
 
 async function createTestFile(t) {
     const directory = await fs.mkdtemp(

@@ -36,3 +36,6 @@ build/
 
 # Conserver package-lock.json, .nvmrc, src/, routes/, tests/
 requete.txt
+.env
+.env.*
+!.env.example

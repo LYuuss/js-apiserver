@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
 
-import cachePolicy from '../src/middlewares/cachePolicy.js';
+import cachePolicy from '@e12110037/js-npmpackage/server/middlewares/cachePolicy.js';
 import { startTestServer } from '../test-utils/startTestServer.js';
 
 test('La politique de cache est appliquée aux réponses HTTP', async (t) => {

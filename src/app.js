@@ -7,7 +7,7 @@ import createCharactersRouter from './routes/characters.js';
 import createPicturesRouter from './routes/pictures.js';
 import createCheckRulesRouter from './routes/checkRules.js';
 import createFightRouter from './routes/fight.js';
-import cachePolicy from './middlewares/cachePolicy.js';
+import cachePolicy from '@e12110037/js-npmpackage/server/middlewares/cachePolicy.js';
 
 const app = express();
 

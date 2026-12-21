@@ -1,6 +1,6 @@
 import express from 'express';
 
-import FightService from '../services/fightService.js';
+import FightService from '@e12110037/js-npmpackage/server/services/fightService.js';
 
 function normalizeBaseUrl(value) {
     if (typeof value !== 'string') {
