@@ -8,7 +8,7 @@ import app from './app.js';
 import Debug from 'debug';
 const debug = Debug('js-apiserver:server');
 import http from 'node:http';
-import { seedCharacters } from './seeds/characters.js';
+import { seedCharacters } from '@e12110037/js-npmpackage/server/seeds/characters.js';
 import { argv } from 'node:process';
 
 /**
@@ -32,7 +32,7 @@ import {
     getDataDirectory,
     getCharactersFilePath,
     getPicturesDirectory
-} from './config/dataPaths.js';
+} from '@e12110037/js-npmpackage/server/config/dataPaths.js';
 
 await fs.mkdir(getDataDirectory(), {
     recursive: true

@@ -1,11 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { findAll } from '../src/repositories/characterRepository.js';
+import { findAll } from '@e12110037/js-npmpackage/server/repositories/characterRepository.js';
 import {
     getDataDirectory,
     getPicturesDirectory
-} from '../src/config/dataPaths.js';
+} from '@e12110037/js-npmpackage/server/config/dataPaths.js';
 
 const picturesDirectory = getPicturesDirectory();
 

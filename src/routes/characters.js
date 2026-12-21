@@ -1,6 +1,6 @@
 import express from 'express';
 import multer from 'multer';
-import CharacterService from '../services/characterService.js';
+import CharacterService from '@e12110037/js-npmpackage/server/services/characterService.js';
 
 const upload = multer({
     storage: multer.memoryStorage(),

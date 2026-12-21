@@ -1,5 +1,5 @@
 import express from 'express';
-import TeamService from '../services/teamService.js';
+import TeamService from '@e12110037/js-npmpackage/server/services/teamService.js';
 
 function createCheckRulesRouter(filePath) {
     const router = express.Router();

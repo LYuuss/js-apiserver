@@ -7,7 +7,7 @@ import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
-import { findAll } from '../src/repositories/characterRepository.js';
+import { findAll } from '@e12110037/js-npmpackage/server/repositories/characterRepository.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -25,10 +25,9 @@ test('Deux processus peuvent écrire dans le même fichier JSON', async (t) => {
 
     await fs.writeFile(filePath, '[]', 'utf8');
 
-    const repositoryURL = new URL(
-        '../src/repositories/characterRepository.js',
-        import.meta.url
-    ).href;
+    const repositoryURL = import.meta.resolve(
+        '@e12110037/js-npmpackage/server/repositories/characterRepository.js'
+    );
 
     const script = `
         import { save } from ${JSON.stringify(repositoryURL)};

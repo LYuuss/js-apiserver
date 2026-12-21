@@ -6,8 +6,8 @@ import os from 'node:os';
 import express from 'express';
 import { startTestServer } from '../test-utils/startTestServer.js';
 import createCharactersRouter from '../src/routes/characters.js';
-import { findAll, findBySub, save } from '../src/repositories/characterRepository.js';
-import CharacterService from '../src/services/characterService.js';
+import { findAll, findBySub, save } from '@e12110037/js-npmpackage/server/repositories/characterRepository.js';
+import CharacterService from '@e12110037/js-npmpackage/server/services/characterService.js';
 import createPicturesRouter from '../src/routes/pictures.js';
 import { randomUUID } from 'node:crypto';
 

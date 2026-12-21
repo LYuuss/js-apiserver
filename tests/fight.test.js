@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import {
     sample,
     fightTeams
-} from '../src/services/fightService.js';
+} from '@e12110037/js-npmpackage/server/services/fightService.js';
 import express from 'express';
 import app from '../src/app.js';
 import { startTestServer } from '../test-utils/startTestServer.js';

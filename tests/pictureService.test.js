@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import PictureService from '../src/services/pictureService.js';
+import PictureService from '@e12110037/js-npmpackage/server/services/pictureService.js';
 
 const pictureService = new PictureService();
 
