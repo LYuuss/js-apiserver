@@ -158,7 +158,9 @@ function createCharactersRouter(filePath, picturesDirectory) {
                 }
 
                 if (error.message === 'Character does not exist') {
-                    return res.status(404).end();
+                    return res.status(404).json({
+                        error: 'Character not found'
+                    });
                 }
 
                 return next(error);
@@ -196,7 +198,9 @@ function createCharactersRouter(filePath, picturesDirectory) {
                 }
 
                 if (error.message === 'Character does not exist') {
-                    return res.status(404).end();
+                    return res.status(404).json({
+                        error: 'Character not found'
+                    });
                 }
 
                 return next(error);

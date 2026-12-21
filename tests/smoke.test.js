@@ -1,22 +1,58 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import app from'../src/app.js';
 
-test('GET / renvoie la page de demarrage Express', async (t) => {
-  // Le port 0 laisse le systeme choisir un port libre.
-  const server = app.listen(0, '127.0.0.1');
-  t.after(() => new Promise((resolve, reject) => {
-    server.close((error) => error ? reject(error) : resolve());
-  }));
+import app from '../src/app.js';
+import { startTestServer } from '../test-utils/startTestServer.js';
 
-  await new Promise((resolve, reject) => {
-    server.once('listening', resolve);
-    server.once('error', reject);
-  });
+test('GET / renvoie les informations de l’API en JSON', async (t) => {
+    const urlRoot = await startTestServer(t, app);
 
-  const { port } = server.address();
-  const response = await fetch(`http://127.0.0.1:${port}/`);
+    const response = await fetch(urlRoot);
 
-  assert.equal(response.status, 200);
-  assert.match(await response.text(), /Express/);
+    assert.equal(response.status, 200);
+
+    assert.match(
+        response.headers.get('content-type'),
+        /^application\/json/
+    );
+
+    assert.deepStrictEqual(await response.json(), {
+        service: 'js-apiserver',
+        status: 'ok'
+    });
+});
+
+test('Une route inexistante renvoie une erreur JSON', async (t) => {
+    const urlRoot = await startTestServer(t, app);
+
+    const response = await fetch(`${urlRoot}/inexistant`);
+
+    assert.equal(response.status, 404);
+
+    assert.deepStrictEqual(await response.json(), {
+        error: 'Not Found'
+    });
+});
+
+test('Un JSON invalide renvoie une erreur JSON', async (t) => {
+    const urlRoot = await startTestServer(t, app);
+
+    const response = await fetch(`${urlRoot}/characters`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: '{"name":'
+    });
+
+    assert.equal(response.status, 400);
+
+    assert.match(
+        response.headers.get('content-type'),
+        /^application\/json/
+    );
+
+    assert.deepStrictEqual(await response.json(), {
+        error: 'Bad Request'
+    });
 });
