@@ -12,7 +12,7 @@
     "test:ci": "node --test"
   },
   "dependencies": {
-    "@e12110037/js-npmpackage": "1.0.0",
+    "@e12110037/js-npmpackage": "1.1.0",
     "debug": "2.6.9",
     "express": "5.3.0",
     "morgan": "1.12.1",
